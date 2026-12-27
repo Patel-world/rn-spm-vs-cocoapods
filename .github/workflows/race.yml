@@ -1,0 +1,16 @@
+name: race
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  race:
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { way: [spm, pods], run: [1, 2, 3] }
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash race.sh ${{ matrix.way }} ${{ matrix.run }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "${{ matrix.way }}-${{ matrix.run }}", path: out }
