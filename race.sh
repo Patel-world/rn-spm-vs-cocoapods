@@ -33,6 +33,7 @@ w,r,o=sys.argv[1:]; g=lambda n: float(open(f'{o}/{n}.sec').read())
 d=dict(way=w,run=int(r),setup=g('setup'),first_build=g('first_build'),rebuild=g('rebuild'),project_mb=round(int(open(f'{o}/project_kb.txt').read())/1024))
 json.dump(d,open(f'{o}/result.json','w')); print('RESULT',json.dumps(d))
 P
+[ -n "${SKIP_SIM:-}" ] && exit 0
 # proof it really runs (not timed)
 cd ..; (npx react-native start --port 8081 > "$OUT/metro.log" 2>&1 &)
 UDID=$(xcrun simctl list devices available | grep -m1 -E 'iPhone 17 \(' | grep -oE '[0-9A-F-]{36}')

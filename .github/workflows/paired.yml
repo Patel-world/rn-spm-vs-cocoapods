@@ -1,0 +1,25 @@
+name: paired
+# both ways on the SAME machine, so machine speed cancels out; odd runs start with spm, even runs with pods
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  paired:
+    runs-on: macos-26
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { run: [1, 2, 3, 4, 5, 6] }
+    steps:
+      - uses: actions/checkout@v4
+      - env: { SKIP_SIM: "1", RUN: "${{ matrix.run }}" }
+        run: |
+          if [ $((RUN % 2)) = 1 ]; then ORDER="spm pods"; else ORDER="pods spm"; fi
+          echo "order: $ORDER"
+          for w in $ORDER; do
+            rm -rf ~/Library/Caches/ReactNative ~/Library/Caches/CocoaPods ~/Library/Caches/org.swift.swiftpm ~/Library/Developer/Xcode/DerivedData ~/.cocoapods/repos/trunk
+            mkdir -p lane/$w && cp race.sh lane/$w/ && (cd lane/$w && bash race.sh $w $RUN)
+            rm -rf lane/$w/work
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "paired-${{ matrix.run }}", path: "lane/*/out" }
