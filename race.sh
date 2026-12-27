@@ -19,12 +19,13 @@ fi
 cd RaceApp/ios; ls -la | tee "$OUT/ios-files.txt"
 if [ "$WAY" = pods ]; then test -d Pods; else test ! -d Pods; fi
 SCHEME=RaceApp
-B=(xcodebuild "${P[@]}" -scheme $SCHEME -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO -derivedDataPath "$ROOT/work/dd" build)
+B=(xcodebuild "${P[@]}" -scheme $SCHEME -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO -derivedDataPath "$ROOT/work/dd" -showBuildTimingSummary build)
 timed first_build "${B[@]}"
 echo "// one small change" >> RaceApp/AppDelegate.swift
 timed rebuild "${B[@]}"
 APP=$(find "$ROOT/work/dd/Build/Products" -maxdepth 2 -name RaceApp.app | head -1); test -n "$APP"
 du -sk "$ROOT/work/RaceApp" | cut -f1 > "$OUT/project_kb.txt"
+du -sk "$ROOT/work/RaceApp/node_modules" "$ROOT/work/RaceApp/ios" "$ROOT/work/dd" ~/Library/Caches/* ~/Library/Developer/Xcode/DerivedData 2>/dev/null | sort -rn | head -20 > "$OUT/sizes.txt" || true
 { sw_vers; xcodebuild -version; node -v; pod --version; sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize; } > "$OUT/machine.txt"
 python3 - "$WAY" "$RUN" "$OUT" <<'P'
 import json,sys
